@@ -1,0 +1,24 @@
+name: "sigcheck"
+description: "Report what each Solidity signature check binds: nonce, deadline, chain id, verifying contract"
+author: "Ahmed Ayman"
+branding:
+  icon: "shield"
+  color: "purple"
+inputs:
+  path:
+    description: "Solidity file or directory to scan"
+    required: false
+    default: "."
+  strict:
+    description: "Fail the step when a HIGH finding is present"
+    required: false
+    default: "true"
+runs:
+  using: "composite"
+  steps:
+    - name: Run sigcheck
+      shell: bash
+      run: |
+        args=()
+        if [ "${{ inputs.strict }}" = "true" ]; then args+=(--strict); fi
+        python3 "$GITHUB_ACTION_PATH/sigcheck.py" "${{ inputs.path }}" ${args[@]+"${args[@]}"}
