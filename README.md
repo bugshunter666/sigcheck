@@ -13,14 +13,14 @@ or no binding to the chain and the contract that verifies it.
 ## Use it
 
 ```bash
-python3 sigcheck.py contracts/
+pipx install git+https://github.com/bugshunter666/sigcheck
+sigcheck contracts/
 ```
 
-No dependencies, one file, Python 3.8 or newer. Or install the command:
+A PyPI package is coming; until then install from the repository. No dependencies, one file, Python 3.8 or newer. Without installing at all:
 
 ```bash
-pip install .
-sigcheck contracts/
+python3 sigcheck.py contracts/
 ```
 
 ## What it prints
