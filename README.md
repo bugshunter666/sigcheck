@@ -45,6 +45,9 @@ One block per verification site, with the file and line. `--json` gives the same
 thing as an object for a script or a CI annotation. `--strict` exits 1 when a HIGH
 finding is present, which is the mode to use in CI.
 
+Exit codes: `0` the check ran, `1` a HIGH was found and `--strict` was given, `2` a usage
+error, which is the argument parser's default in this build.
+
 ## What it checks
 
 For every function that calls `ecrecover`, `ECDSA.recover`, `ECDSA.tryRecover` or
