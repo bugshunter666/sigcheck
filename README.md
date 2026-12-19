@@ -61,6 +61,17 @@ reports whether that structure binds:
 - **values used by the effect that are not in the signed structure**, which is how
   a signature ends up authorising something other than what it says
 
+## It was tested against real code, and it lost an argument with it
+
+The first version flagged OpenZeppelin's `ECDSA.tryRecover` as HIGH. It is not:
+it turns a digest into an address and leaves every binding to its caller. The
+rule is now that a recovery primitive is reported as INFO, and the same goes for
+any digest the tool cannot identify. Unknown is not the same as vulnerable, and a
+tool that cries wolf on OpenZeppelin is a tool nobody keeps in CI.
+
+On `ERC20Permit`, `Votes.delegateBySig`, `ECDSA` and `SignatureChecker` the tool
+now reports two OK, two INFO, zero HIGH.
+
 ## How it decides severity
 
 - **HIGH**: no nonce and no deadline. A signature the owner produced once is valid
