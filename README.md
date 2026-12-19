@@ -17,7 +17,7 @@ pipx install git+https://github.com/bugshunter666/sigcheck
 sigcheck contracts/
 ```
 
-A PyPI package is coming; until then install from the repository. No dependencies, one file, Python 3.8 or newer. Without installing at all:
+A PyPI package is coming; until then install from the repository. No dependencies, one file. Written for Python 3.8 or newer; run here on 3.10. Without installing at all:
 
 ```bash
 python3 sigcheck.py contracts/
