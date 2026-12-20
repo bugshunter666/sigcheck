@@ -1,5 +1,7 @@
 # sigcheck
 
+[![test](https://github.com/bugshunter666/sigcheck/actions/workflows/test.yml/badge.svg)](https://github.com/bugshunter666/sigcheck/actions/workflows/test.yml)
+
 Reports what each Solidity signature check actually binds, so a signature that can
 be replayed shows up in a pull request instead of in an incident.
 
