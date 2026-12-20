@@ -137,3 +137,95 @@ class Output(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScannerInternals(unittest.TestCase):
+    """The source scanner, tested directly.
+
+    These functions decide what the rest of the tool is allowed to see, so a
+    mistake here is invisible in a report: a comment that is not stripped hides
+    a real check, and a string that is stripped removes one. Mutation testing
+    found this area unguarded, which is why the tests below assert exact output
+    rather than "it ran".
+    """
+
+    def test_line_comment_becomes_spaces_and_keeps_the_newline(self):
+        src = 'a // hidden\nb'
+        self.assertEqual(sigcheck.strip_comments(src), "a" + " " * 10 + "\nb")
+
+    def test_block_comment_is_replaced_and_keeps_its_newlines(self):
+        src = "a /* x\ny */ b"
+        self.assertEqual(sigcheck.strip_comments(src), "a     \n     b")
+
+    def test_string_contents_survive(self):
+        src = 'require(x == "a // b", "no");'
+        self.assertEqual(sigcheck.strip_comments(src), src)
+
+    def test_escaped_quote_does_not_end_the_string(self):
+        src = r'require(x == "a\"b // c");'
+        self.assertEqual(sigcheck.strip_comments(src), src)
+
+    def test_comment_marker_inside_a_string_is_not_a_comment(self):
+        src = 'f("/* not a comment */");'
+        self.assertEqual(sigcheck.strip_comments(src), src)
+
+    def test_line_count_is_preserved(self):
+        src = "one\n// two\n/* three\nfour */\nfive\n"
+        self.assertEqual(sigcheck.strip_comments(src).count("\n"), src.count("\n"))
+
+    def test_unterminated_block_comment_does_not_crash(self):
+        self.assertEqual(sigcheck.strip_comments("a /* b")[0], "a")
+
+    def test_unterminated_string_does_not_crash(self):
+        self.assertEqual(sigcheck.strip_comments('f("abc')[0], "f")
+
+    def test_backslash_at_the_end_of_a_string_does_not_crash(self):
+        self.assertTrue(sigcheck.strip_comments('f("a\\').startswith("f("))
+
+    def test_nested_braces_keep_the_whole_body(self):
+        src = "function f() { if (x) { y(); } z(); }"
+        bodies = list(sigcheck.find_function_bodies(src))
+        self.assertEqual(len(bodies), 1)
+        self.assertEqual(bodies[0][2], "{ if (x) { y(); } z(); }")
+
+    def test_a_declaration_without_a_body_is_not_a_function(self):
+        src = "function f() external returns (uint256);"
+        self.assertEqual(list(sigcheck.find_function_bodies(src)), [])
+
+    def test_an_unclosed_body_does_not_crash(self):
+        src = "function f() { if (x) {"
+        bodies = list(sigcheck.find_function_bodies(src))
+        self.assertEqual(len(bodies), 1)
+
+    def test_split_top_level_keeps_nested_commas_together(self):
+        self.assertEqual(
+            sigcheck.split_top_level("a, f(b, c), d"),
+            ["a", "f(b, c)", "d"],
+        )
+
+    def test_split_top_level_ignores_a_trailing_empty_part(self):
+        self.assertEqual(sigcheck.split_top_level("a, b, "), ["a", "b"])
+
+    def test_typehash_requires_a_matching_field_name(self):
+        src = 'keccak256("Order(address maker,uint256 amount)")'
+        self.assertEqual(sigcheck.typehash_fields(src, ["maker", "amount"])[0],
+                         "Order(address maker,uint256 amount)")
+        self.assertEqual(sigcheck.typehash_fields(src, ["nothing", "here"]), (None, []))
+
+    def test_the_highest_scoring_typehash_wins(self):
+        src = ('keccak256("A(address maker)") keccak256("B(address maker,uint256 amount)")')
+        text, _ = sigcheck.typehash_fields(src, ["maker", "amount"])
+        self.assertEqual(text, "B(address maker,uint256 amount)")
+
+    def test_a_tie_keeps_the_first_typehash(self):
+        src = 'keccak256("A(address maker)") keccak256("B(address maker)")'
+        text, _ = sigcheck.typehash_fields(src, ["maker"])
+        self.assertEqual(text, "A(address maker)")
+
+    def test_a_typehash_without_parentheses_is_skipped(self):
+        src = 'keccak256("no fields here")'
+        self.assertEqual(sigcheck.typehash_fields(src, ["no"]), (None, []))
+
+    def test_line_of_counts_from_one(self):
+        self.assertEqual(sigcheck.line_of("a\nb\nc", 0), 1)
+        self.assertEqual(sigcheck.line_of("a\nb\nc", 2), 2)
