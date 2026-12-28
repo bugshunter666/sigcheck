@@ -15,11 +15,11 @@ or no binding to the chain and the contract that verifies it.
 ## Use it
 
 ```bash
-pipx install git+https://github.com/bugshunter666/sigcheck
+pipx install sigcheck
 sigcheck contracts/
 ```
 
-There is no PyPI package. Install from the repository. The name is unclaimed on PyPI, not ours. No dependencies, one file. Written for Python 3.8 or newer; run here on 3.10. Without installing at all:
+No dependencies, one file. Written for Python 3.8 or newer; run here on 3.10. Without installing at all:
 
 ```bash
 python3 sigcheck.py contracts/
